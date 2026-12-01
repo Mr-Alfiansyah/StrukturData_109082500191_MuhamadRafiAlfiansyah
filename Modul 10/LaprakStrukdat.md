@@ -407,7 +407,7 @@ int main()
 }
 ```
 
-Program ini membuat queue dengan representasi linked list, di mana setiap elemen berupa node yang menyimpan nama dan penunjuk next, sedangkan queue dipegang oleh pointer head (depan) dan tail (belakang) dan dianggap kosong kalau keduanya NULL. Setelah dibuat lewat createQueue, enqueue menambahkan node baru di belakang dengan mengaitkan next dari tail lama ke node baru lalu memindahkan tail, sementara dequeue menghapus node di depan dengan memajukan head dan mengembalikan tail ke NULL kalau queue jadi kosong. Di main, enam nama (Dominic sampai Mia) dimasukkan lalu ditampilkan dengan viewQueue, kemudian dequeue dipanggil empat kali sehingga empat nama terdepan keluar lebih dulu sesuai prinsip FIFO dan tersisa Brian dan Mia. Fungsi clearQueue dan isFull melengkapi program untuk mengosongkan queue dan mengecek batas MaxQueue sebesar 20.
+Program ini membuat Binary Search Tree (BST) menggunakan linked list, di mana setiap node menyimpan angka dan pointer left serta right. Fungsi insertNode memasukkan data sesuai aturan BST, sedangkan searchByData mencari angka beserta parent, sibling, dan child-nya. Program juga menyediakan traversal pre-order, in-order, dan post-order, serta fungsi untuk menghapus node, mencari node paling kiri dan kanan, menghitung jumlah dan tinggi tree, hingga menghapus seluruh tree. Di main, semua fungsi dijalankan melalui menu interaktif sehingga pengguna dapat mengelola dan melihat isi tree.
 
 ## Unguided
 
@@ -822,15 +822,15 @@ int main()
 
 ![Screenshot Output Unguided 1](Output/SS1.png)
 
-Pake Alternatif 1 yaitu head diam di indeks 0 dan tail bergerak. Queue berupa array berukuran 5 dengan head dan tail bernilai -1 saat kosong. Enqueue memajukan tail lalu menyimpan data, sedangkan dequeue menggeser semua elemen maju satu langkah dan memundurkan tail. Queue penuh kalau tail sudah di indeks terakhir. Cara ini sederhana tapi kurang efisien karena ada pergeseran di setiap dequeue.
+Menggunakan ADT Binary Search Tree dengan tipe data int. Data dimasukkan secara berurutan ke dalam tree, dan fungsi printInorder menampilkan data dari yang terkecil hingga terbesar. Angka yang sama tidak dimasukkan lagi karena BST hanya menyimpan nilai unik.
 
 ![Screenshot Output Unguided 2](Output/SS2.png)
 
-Pake Alternatif 2, yaitu head dan tail sama-sama bergerak. Dequeue cukup memajukan head tanpa menggeser elemen, jadi lebih efisien. Konsekuensinya bisa muncul penuh semu, yaitu tail sudah di indeks terakhir padahal bagian depan array kosong. Karena itu elemen baru digeser ke depan di enqueue, hanya kalau tail sudah mencapai indeks terakhir. Queue benar-benar penuh kalau head = 0 dan tail = MAX - 1.
+Menambahkan tiga fungsi rekursif pada BST, yaitu hitungJumlahNode untuk menghitung jumlah node, hitungTotalInfo untuk menjumlahkan seluruh nilai node, dan hitungKedalaman untuk menghitung kedalaman tree. Hasilnya ditampilkan setelah traversal inorder.
 
 ![Screenshot Output Unguided 3](Output/SS3.png)
 
-Pake Alternatif 3, yaitu head dan tail berputar (circular buffer). Setelah indeks terakhir, keduanya kembali ke indeks 0 lewat operasi modulo (% MAX), jadi tidak perlu pergeseran dan tidak ada penuh semu. Queue penuh kalau (tail + 1) % MAX == head. Cara ini paling efisien dari ketiga alternatif.
+Membuat BST dari data 6, 4, 7, 2, 5, 1, dan 3. Kemudian menambahkan fungsi printPreorder dan printPostorder untuk menampilkan urutan traversal. Preorder mengunjungi root terlebih dahulu, sedangkan postorder mengunjungi root terakhir.
 
 ## Kesimpulan
 
