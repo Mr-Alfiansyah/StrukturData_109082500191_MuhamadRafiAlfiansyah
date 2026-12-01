@@ -50,370 +50,600 @@ Latihan memakai ADT Binary Search Tree berbasis linked list dengan tipe infotype
 
 ### 1. Guided Queue Representasi Linked List
 
-**`queue.h`**
+**`bst.h`**
 
 ```cpp
-#ifndef QUEUE_H
-#define QUEUE_H
-
+#ifndef BST_H
+#define BST_H
+#define Nil NULL
 #include <iostream>
-#include <string>
 using namespace std;
-const int MaxQueue = 20;
 
-struct Node {
-    string nama;
-    Node* next;
+typedef struct BST *node;
+
+struct BST {
+    int angka;
+    node left, right;
 };
+typedef node BinTree;
 
-struct queue {
-    Node *head, *tail;
-};
+bool isEmpty(BinTree tree);
+void createTree(BinTree &tree);
+node alokasi(int angka);
+void dealokasi(node nodeHapus);
 
-void createQueue(queue &Q);
-bool isEmpty(queue Q);
-bool isFull(queue Q);
-void enqueue(queue &Q, const string &nama);
-void dequeue(queue &Q);
-void viewQueue(queue Q);
-void clearQueue(queue &Q);
+void insertNode(BinTree &tree, node nodeBaru);
+void searchByData(BinTree tree, int angka);
+void preOrder(BinTree tree);
+void inOrder(BinTree tree);
+void postOrder(BinTree tree);
+
+bool deleteNode(BinTree &tree, int angka);
+node mostRight(BinTree tree);
+node mostLeft(BinTree tree);
+void deleteTree(BinTree &tree);
+int size(BinTree tree);
+int height(BinTree tree);
+
 #endif
 ```
 
-**`queue.cpp`**
+**`bst.cpp`**
 
 ```cpp
-#include "queue.h"
+#include "bst.h"
 
-void createQueue(queue &Q){
-    Q.head = NULL;
-    Q.tail = NULL;
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+bool isEmpty(BinTree tree)
+{
+    return tree == nullptr;
 }
 
-bool isEmpty(queue Q){
-    return (Q.head == NULL && Q.tail == NULL);
+void createTree(BinTree &tree)
+{
+    tree = nullptr;
 }
 
-bool isFull(queue Q){
-    Node *nodeBantu = Q.head;
-    int count = 0;
-    while(nodeBantu != NULL){
-        count++;
-        nodeBantu = nodeBantu->next;
+node alokasi(int angka)
+{
+    node nodeBaru = new BST;
+    nodeBaru->angka = angka;
+    nodeBaru->left = nullptr;
+    nodeBaru->right = nullptr;
+    return nodeBaru;
+}
+
+void dealokasi(node nodeHapus)
+{
+    delete nodeHapus;
+}
+
+void insertNode(BinTree &tree, node nodeBaru)
+{
+    if (tree == nullptr)
+    {
+        tree = nodeBaru;
     }
-    return (count >= MaxQueue);
-}
-
-void enqueue(queue &Q, const string &nama){
-    if(isEmpty(Q)){
-        Node *nodeBaru = new Node{nama, NULL};
-        Q.head = nodeBaru;
-        Q.tail = nodeBaru;
-    }else {
-        Node *nodeBantu = new Node{nama, NULL};
-        Q.tail->next = nodeBantu;
-        Q.tail = nodeBantu;
+    else if (nodeBaru->angka < tree->angka)
+    {
+        insertNode(tree->left, nodeBaru);
     }
-}
-
-void dequeue(queue &Q){
-    if(isEmpty(Q)){
-        cout << "Queue kosong!" << endl;
-    } else {
-        Node *nodeHapus = Q.head;
-        Q.head = Q.head->next;
-        if(Q.head == NULL){
-            Q.tail = NULL;
-        }
-        delete nodeHapus;
+    else if (nodeBaru->angka > tree->angka)
+    {
+        insertNode(tree->right, nodeBaru);
     }
-}
-
-void viewQueue(queue Q){
-    if(isEmpty(Q)){
-        cout << "Queue kosong!" << endl;
-    } else {
-        Node *nodeBantu = Q.head;
-        while(nodeBantu != NULL){
-            cout << "Nama : " << nodeBantu->nama << " ";
-            nodeBantu = nodeBantu->next;
-        }
-        cout << endl;
+    else
+    {
+        dealokasi(nodeBaru);
     }
 }
 
-void clearQueue(queue &Q){
-    while(!isEmpty(Q)){
-        dequeue(Q);
+void searchByData(BinTree tree, int angkaCari)
+{
+    node current = tree;
+    node parent = nullptr;
+    while (current != nullptr && current->angka != angkaCari)
+    {
+        parent = current;
+        current = angkaCari < current->angka ? current->left : current->right;
     }
+
+    if (current == nullptr)
+    {
+        cout << "Data tidak ditemukan" << endl;
+        return;
+    }
+
+    cout << "Data ditemukan didalam tree!" << endl;
+    cout << "Data Angka : " << current->angka << endl;
+    cout << "Parent : " << (parent == nullptr ? string("- (node root)") : to_string(parent->angka)) << endl;
+
+    node sibling = nullptr;
+    if (parent != nullptr)
+    {
+        sibling = parent->left == current ? parent->right : parent->left;
+    }
+    cout << "Sibling : " << (sibling == nullptr ? "-" : to_string(sibling->angka)) << endl;
+    cout << "Child kiri : " << (current->left == nullptr ? "-" : to_string(current->left->angka)) << endl;
+    cout << "Child kanan : " << (current->right == nullptr ? "-" : to_string(current->right->angka)) << endl;
+}
+
+void preOrder(BinTree tree)
+{
+    if (tree == nullptr)
+    {
+        return;
+    }
+    cout << tree->angka << " - ";
+    preOrder(tree->left);
+    preOrder(tree->right);
+}
+
+void inOrder(BinTree tree)
+{
+    if (tree == nullptr)
+    {
+        return;
+    }
+    inOrder(tree->left);
+    cout << tree->angka << " - ";
+    inOrder(tree->right);
+}
+
+void postOrder(BinTree tree)
+{
+    if (tree == nullptr)
+    {
+        return;
+    }
+    postOrder(tree->left);
+    postOrder(tree->right);
+    cout << tree->angka << " - ";
+}
+
+bool deleteNode(BinTree &tree, int angka)
+{
+    if (tree == nullptr)
+    {
+        return false;
+    }
+    if (angka < tree->angka)
+    {
+        return deleteNode(tree->left, angka);
+    }
+    if (angka > tree->angka)
+    {
+        return deleteNode(tree->right, angka);
+    }
+
+    node removed = tree;
+    if (tree->left == nullptr)
+    {
+        tree = tree->right;
+    }
+    else if (tree->right == nullptr)
+    {
+        tree = tree->left;
+    }
+    else
+    {
+        node successor = mostLeft(tree->right);
+        tree->angka = successor->angka;
+        return deleteNode(tree->right, successor->angka);
+    }
+    dealokasi(removed);
+    return true;
+}
+
+node mostRight(BinTree tree)
+{
+    if (tree == nullptr)
+    {
+        return nullptr;
+    }
+    while (tree->right != nullptr)
+    {
+        tree = tree->right;
+    }
+    return tree;
+}
+
+node mostLeft(BinTree tree)
+{
+    if (tree == nullptr)
+    {
+        return nullptr;
+    }
+    while (tree->left != nullptr)
+    {
+        tree = tree->left;
+    }
+    return tree;
+}
+
+void deleteTree(BinTree &tree)
+{
+    if (tree == nullptr)
+    {
+        return;
+    }
+    deleteTree(tree->left);
+    deleteTree(tree->right);
+    dealokasi(tree);
+    tree = nullptr;
+}
+
+int size(BinTree tree)
+{
+    if (tree == nullptr)
+    {
+        return 0;
+    }
+    return 1 + size(tree->left) + size(tree->right);
+}
+
+int height(BinTree tree)
+{
+    if (tree == nullptr)
+    {
+        return -1;
+    }
+    int leftHeight = height(tree->left);
+    int rightHeight = height(tree->right);
+    return 1 + (leftHeight > rightHeight ? leftHeight : rightHeight);
 }
 ```
 
 **`main.cpp`**
 
 ```cpp
-#include "queue.h"
 #include <iostream>
+#include "bst.h"
+
 using namespace std;
 
-int main (){
-    queue Q;
-    createQueue(Q);
+int main()
+{
+    BinTree tree;
+    createTree(tree);
 
-    enqueue(Q, "Dominic");
-    enqueue(Q, "Torr");
-    enqueue(Q, "Retto");
-    enqueue(Q, "Letty");
-    enqueue(Q, "Brian");
-    enqueue(Q, "Mia");
-    cout << "Isi Queue sebelum di dequeue: " << endl;
-    viewQueue(Q);
-    dequeue(Q);
-    dequeue(Q);
-    dequeue(Q);
-    dequeue(Q);
-    cout << "Isi Queue setelah di dequeue: " << endl;
-    viewQueue(Q);
+    int pilih, angka;
+    do
+    {
+        cout << "========= MENU BST =========" << endl;
+        cout << "1. Insert Node" << endl;
+        cout << "2. Delete Node" << endl;
+        cout << "3. Search Data" << endl;
+        cout << "4. Tampilkan PreOrder" << endl;
+        cout << "5. Tampilkan InOrder" << endl;
+        cout << "6. Tampilkan PostOrder" << endl;
+        cout << "7. Size Tree (jumlah node)" << endl;
+        cout << "8. Height Tree (tinggi level)" << endl;
+        cout << "9. Tampilkan mostright" << endl;
+        cout << "10. Tampilkan mostleft" << endl;
+        cout << "11. Delete Seluruh Tree" << endl;
+        cout << "0. Keluar" << endl;
+        cout << "pilihan anda : ";
+        cin >> pilih;
+        cout << endl;
+
+        switch (pilih)
+        {
+        case 1:
+            cout << "Masukkan angka: ";
+            cin >> angka;
+            insertNode(tree, alokasi(angka));
+            break;
+        case 2:
+            if (isEmpty(tree))
+            {
+                cout << "Tree kosong!" << endl;
+            }
+            else
+            {
+                cout << "Masukkan angka yang ingin dihapus: ";
+                cin >> angka;
+                cout << (deleteNode(tree, angka) ? "Data berhasil dihapus!" : "Data tidak ditemukan!") << endl;
+            }
+            break;
+        case 3:
+            if (isEmpty(tree))
+            {
+                cout << "Tree kosong!" << endl;
+            }
+            else
+            {
+                cout << "Masukkan angka yang ingin dicari: ";
+                cin >> angka;
+                searchByData(tree, angka);
+            }
+            break;
+        case 4:
+            if (isEmpty(tree)) cout << "Tree kosong!" << endl;
+            else { cout << "PreOrder : "; preOrder(tree); cout << endl; }
+            break;
+        case 5:
+            if (isEmpty(tree)) cout << "Tree kosong!" << endl;
+            else { cout << "InOrder : "; inOrder(tree); cout << endl; }
+            break;
+        case 6:
+            if (isEmpty(tree)) cout << "Tree kosong!" << endl;
+            else { cout << "PostOrder : "; postOrder(tree); cout << endl; }
+            break;
+        case 7:
+            cout << "Size Tree = " << size(tree) << endl;
+            break;
+        case 8:
+            cout << "Height Tree = " << height(tree) << endl;
+            break;
+        case 9:
+            if (mostRight(tree) == nullptr) cout << "Tree kosong!" << endl;
+            else cout << "Mostright : " << mostRight(tree)->angka << endl;
+            break;
+        case 10:
+            if (mostLeft(tree) == nullptr) cout << "Tree kosong!" << endl;
+            else cout << "Mostleft : " << mostLeft(tree)->angka << endl;
+            break;
+        case 11:
+            deleteTree(tree);
+            cout << "Seluruh tree berhasil dihapus!" << endl;
+            break;
+        case 0:
+            cout << "Keluar dari program..." << endl;
+            break;
+        default:
+            cout << "Pilihan tidak valid!" << endl;
+            break;
+        }
+        cout << endl;
+    } while (pilih != 0);
+
+    deleteTree(tree);
     return 0;
 }
 ```
 
 Program ini membuat queue dengan representasi linked list, di mana setiap elemen berupa node yang menyimpan nama dan penunjuk next, sedangkan queue dipegang oleh pointer head (depan) dan tail (belakang) dan dianggap kosong kalau keduanya NULL. Setelah dibuat lewat createQueue, enqueue menambahkan node baru di belakang dengan mengaitkan next dari tail lama ke node baru lalu memindahkan tail, sementara dequeue menghapus node di depan dengan memajukan head dan mengembalikan tail ke NULL kalau queue jadi kosong. Di main, enam nama (Dominic sampai Mia) dimasukkan lalu ditampilkan dengan viewQueue, kemudian dequeue dipanggil empat kali sehingga empat nama terdepan keluar lebih dulu sesuai prinsip FIFO dan tersisa Brian dan Mia. Fungsi clearQueue dan isFull melengkapi program untuk mengosongkan queue dan mengecek batas MaxQueue sebesar 20.
 
-## Guided 2
-
-### 2. Guided Queue Representasi Array
-
-**`queue.h`**
-
-```cpp
-#ifndef QUEUE_H
-#define QUEUE_H
-
-#include <iostream>
-using namespace std;
-
-const int MAKSIMAL = 5;
-
-struct queue {
-    string nama[MAKSIMAL];
-    int head;
-    int tail;
-};
-
-bool isFull(queue Q);
-bool isEmpty(queue Q);
-void CreateQueue(queue &Q);
-void enQueue(queue &Q, const string &nama);
-void deQueue(queue &Q);
-void viewQueue(queue Q);
-void clearQueue(queue &Q);
-
-#endif
-```
-
-**`queue.cpp`**
-
-```cpp
-#include "queue.h"
-#include <iostream>
-
-using namespace std;
-
-bool isEmpty(queue Q){
-    if(Q.head == -1 && Q.tail == -1){
-        return true;
-    } else {
-        return false;
-    }
-}
-
-bool isFull(queue Q){
-    if(Q.tail == MAKSIMAL - 1){
-        return true;
-    } else {
-        return false;
-    }
-}
-
-void CreateQueue(queue &Q){
-    Q.head = -1;
-    Q.tail = -1;
-}
-
-void enQueue(queue &Q, string nama){
-    if(isFull(Q) == true){
-        cout << "Queue sudah penuh!" << endl;
-    } else {
-        if(isEmpty(Q) == true){
-            Q.head = Q.tail = 0;
-        } else {
-            Q.tail++;
-        }
-        Q.nama[Q.tail] = nama;
-        cout << "nama " << nama << " berhasil ditambahkan kedalam queue!" << endl;
-    }
-}
-
-void deQueue(queue &Q){
-    if(isEmpty(Q) == true){
-        cout << "Queue kosong!" << endl;
-    } else {
-        cout << "Mengahapus data " << Q.nama[Q.head] << "..." << endl;
-        for(int i = 0; i < Q.tail; i++){
-            Q.nama[i] = Q.nama[i+1];
-        }
-        Q.tail--;
-        if(Q.tail < 0){
-            Q.head = -1;
-            Q.tail = -1;
-        }
-    }
-}
-
-void viewQueue(queue Q){
-    if(isEmpty(Q) == true){
-        cout << "Queue kosong!" << endl;
-    } else {
-        for(int i = Q.head; i <= Q.tail; i++){
-            cout << i - Q.head + 1 << ". " << Q.nama[i] << endl;
-        }
-    }
-    cout << endl;
-}
-```
-
-**`main.cpp`**
-
-```cpp
-#include "queue.h"
-#include <iostream>
-
-using namespace std;
-
-int main(){
-    queue Q;
-
-    CreateQueue(Q);
-    enQueue(Q, "Dimas");
-    enQueue(Q, "Arvin");
-    enQueue(Q, "Rizal");
-    enQueue(Q, "Hafizh");
-    enQueue(Q, "Fathur");
-    enQueue(Q, "Daffa");
-    cout << endl;
-
-    cout << "--- Isi Queue Setelah enQueue ---" << endl;
-    viewQueue(Q);
-    cout << endl;
-
-    deQueue(Q);
-    deQueue(Q);
-    deQueue(Q);
-    deQueue(Q);
-    cout << endl;
-
-    cout << "--- Isi Queue Setelah deQueue ---" << endl;
-    viewQueue(Q);
-
-    return 0;
-}
-```
-Program ini membuat queue dengan representasi array berukuran maksimal 5 (MAKSIMAL), di mana nama disimpan dalam array dan dua penanda head serta tail yang bernilai -1 saat queue kosong. Setelah dibuat lewat CreateQueue, enQueue menambahkan nama di posisi tail yang dimajukan satu langkah (kalau masih kosong, head dan tail langsung diset ke 0), sedangkan queue dianggap penuh kalau tail sudah mencapai indeks terakhir sehingga data berikutnya ditolak dengan pesan penuh. Pada deQueue, head tetap diam di indeks 0: semua elemen digeser maju satu langkah untuk menimpa elemen terdepan lalu tail dimundurkan, dan kalau tail jadi kurang dari 0 maka head dan tail dikembalikan ke -1 (kosong). Di main, enam nama dimasukkan sehingga Daffa gagal masuk karena queue sudah penuh oleh lima nama pertama, lalu viewQueue menampilkannya, kemudian deQueue dipanggil empat kali sehingga empat nama terdepan keluar lebih dulu sesuai prinsip FIFO dan tersisa Fathur saja. Mekanisme ini sesuai Alternatif 1 (head diam, tail bergerak), yang mudah dipahami tapi kurang efisien karena setiap dequeue butuh pergeseran elemen.
-
 ## Unguided
 
-### 1.  Soal 1 - Alternatif 1: `Head` Diam dan `Tail` Bergerak 
+### 1.  ADT Binary Search Tree
 
-**`queue.h`**
+**`bstree.h`**
 
 ```cpp
-#ifndef QUEUE_H
-#define QUEUE_H
-
+#ifndef BSTREE_H
+#define BSTREE_H
+#define Nil NULL
 #include <iostream>
 using namespace std;
 
-const int MAX = 5;
-
 typedef int infotype;
+typedef struct Node *address;
 
-struct Queue {
-    infotype info[MAX];
-    int head;
-    int tail;
+struct Node
+{
+    infotype info;
+    address left, right;
 };
 
-void createQueue(Queue &Q);
-bool isEmptyQueue(Queue Q);
-bool isFullQueue(Queue Q);
-void enqueue(Queue &Q, infotype x);
-infotype dequeue(Queue &Q);
-void printInfo(Queue Q);
+address alokasi(infotype x);
+void insertNode(address &root, infotype x);
+address findNode(infotype x, address root);
+void printInorder(address root);
 
 #endif
 
 ```
 
-**`queue.cpp`**
+**`bstree.cpp`**
 
 ```cpp
-#include "queue.h"
+#include "bstree.h"
 
-void createQueue(Queue &Q) {
-    Q.head = -1;
-    Q.tail = -1;
+address alokasi(infotype x)
+{
+    address nodeBaru = new Node;
+    nodeBaru->info = x;
+    nodeBaru->left = Nil;
+    nodeBaru->right = Nil;
+    return nodeBaru;
 }
 
-bool isEmptyQueue(Queue Q) {
-    return Q.head == -1 && Q.tail == -1;
+void insertNode(address &root, infotype x)
+{
+    if (root == Nil)
+    {
+        root = alokasi(x);
+    }
+    else if (x < root->info)
+    {
+        insertNode(root->left, x);
+    }
+    else if (x > root->info)
+    {
+        insertNode(root->right, x);
+    }
+    
 }
 
-bool isFullQueue(Queue Q) {
-    return Q.tail == MAX - 1;
+address findNode(infotype x, address root)
+{
+    if (root == Nil || root->info == x)
+    {
+        return root;
+    }
+    if (x < root->info)
+    {
+        return findNode(x, root->left);
+    }
+    return findNode(x, root->right);
 }
 
-void enqueue(Queue &Q, infotype x) {
-    if (isFullQueue(Q)) {
-        cout << "Queue penuh" << endl;
+void printInorder(address root)
+{
+    if (root == Nil)
+    {
         return;
     }
-    if (isEmptyQueue(Q)) {
-        Q.head = 0;
-        Q.tail = 0;
-    } else {
-        Q.tail++;
-    }
-    Q.info[Q.tail] = x;
+    printInorder(root->left);
+    cout << root->info << " - ";
+    printInorder(root->right);
 }
 
-infotype dequeue(Queue &Q) {
-    if (isEmptyQueue(Q)) {
-        cout << "Queue kosong" << endl;
-        return -1;
-    }
-    infotype x = Q.info[Q.head];
-    for (int i = Q.head; i < Q.tail; i++) {
-        Q.info[i] = Q.info[i + 1];
-    }
-    Q.tail--;
-    if (Q.tail < Q.head) {
-        Q.head = -1;
-        Q.tail = -1;
-    }
-    return x;
-}
 
-void printInfo(Queue Q) {
-    cout << Q.head << " - " << Q.tail << " \t | ";
-    if (isEmptyQueue(Q)) {
-        cout << "empty queue" << endl;
-        return;
-    }
-    for (int i = Q.head; i <= Q.tail; i++) {
-        cout << Q.info[i] << " ";
-    }
+```
+
+**`main.cpp`**
+
+```cpp
+#include <iostream>
+#include "bstree.h"
+
+using namespace std;
+
+int main()
+{
+    cout << "Hello World" << endl;
+    address root = Nil;
+    insertNode(root, 1);
+    insertNode(root, 2);
+    insertNode(root, 6);
+    insertNode(root, 4);
+    insertNode(root, 5);
+    insertNode(root, 3);
+    insertNode(root, 6);
+    insertNode(root, 7);
+    printInorder(root);
     cout << endl;
+    return 0;
+}
+
+```
+
+### 2. Fungsi Rekursif untuk BST
+
+**`bstree.h`**
+
+```cpp
+#ifndef BSTREE_H
+#define BSTREE_H
+#define Nil NULL
+#include <iostream>
+using namespace std;
+
+typedef int infotype;
+typedef struct Node *address;
+
+struct Node
+{
+    infotype info;
+    address left, right;
+};
+
+address alokasi(infotype x);
+void insertNode(address &root, infotype x);
+address findNode(infotype x, address root);
+void printInorder(address root);
+
+int hitungJumlahNode(address root);
+int hitungTotalInfo(address root, int start);
+int hitungKedalaman(address root, int start);
+
+#endif
+
+```
+
+**`bstree.cpp`**
+
+```cpp
+#include "bstree.h"
+
+address alokasi(infotype x)
+{
+    address nodeBaru = new Node;
+    nodeBaru->info = x;
+    nodeBaru->left = Nil;
+    nodeBaru->right = Nil;
+    return nodeBaru;
+}
+
+void insertNode(address &root, infotype x)
+{
+    if (root == Nil)
+    {
+        root = alokasi(x);
+    }
+    else if (x < root->info)
+    {
+        insertNode(root->left, x);
+    }
+    else if (x > root->info)
+    {
+        insertNode(root->right, x);
+    }
+   
+}
+
+address findNode(infotype x, address root)
+{
+    if (root == Nil || root->info == x)
+    {
+        return root;
+    }
+    if (x < root->info)
+    {
+        return findNode(x, root->left);
+    }
+    return findNode(x, root->right);
+}
+
+void printInorder(address root)
+{
+    if (root == Nil)
+    {
+        return;
+    }
+    printInorder(root->left);
+    cout << root->info << " - ";
+    printInorder(root->right);
+}
+
+int hitungJumlahNode(address root)
+{
+    if (root == Nil)
+    {
+        return 0;
+    }
+    return 1 + hitungJumlahNode(root->left) + hitungJumlahNode(root->right);
+}
+
+int hitungTotalInfo(address root, int start)
+{
+    if (root == Nil)
+    {
+        return start;
+    }
+    
+    start = start + root->info;
+    start = hitungTotalInfo(root->left, start);
+    start = hitungTotalInfo(root->right, start);
+    return start;
+}
+
+int hitungKedalaman(address root, int start)
+{
+    if (root == Nil)
+    {
+        return start;
+    }
+    int kiri = hitungKedalaman(root->left, start + 1);
+    int kanan = hitungKedalaman(root->right, start + 1);
+    return (kiri > kanan) ? kiri : kanan;
 }
 
 ```
@@ -421,126 +651,138 @@ void printInfo(Queue Q) {
 **`main.cpp`**
 
 ```cpp
-#include "queue.h"
+#include <iostream>
+#include "bstree.h"
 
-int main() {
+using namespace std;
+
+int main()
+{
     cout << "Hello World" << endl;
-    Queue Q;
-    createQueue(Q);
-
-    cout << "----------------------" << endl;
-    cout << " H - T \t | Queue info" << endl;
-    cout << "----------------------" << endl;
-    printInfo(Q);
-    enqueue(Q, 5); printInfo(Q);
-    enqueue(Q, 2); printInfo(Q);
-    enqueue(Q, 7); printInfo(Q);
-    dequeue(Q); printInfo(Q);
-    enqueue(Q, 4); printInfo(Q);
-    dequeue(Q); printInfo(Q);
-    dequeue(Q); printInfo(Q);
-
+    address root = Nil;
+    insertNode(root, 1);
+    insertNode(root, 2);
+    insertNode(root, 6);
+    insertNode(root, 4);
+    insertNode(root, 5);
+    insertNode(root, 3);
+    insertNode(root, 6);
+    insertNode(root, 7);
+    printInorder(root);
+    cout << "\n";
+    cout << "kedalaman : " << hitungKedalaman(root, 0) << endl;
+    cout << "jumlah node : " << hitungJumlahNode(root) << endl;
+    cout << "total : " << hitungTotalInfo(root, 0) << endl;
     return 0;
 }
 
 ```
 
-### 2. Soal 2 - Alternatif 2: `Head` dan `Tail` Bergerak
+### 3. Traversal Preorder dan Postorder
 
-**`queue.h`**
+**`bstree.h`**
 
 ```cpp
-#ifndef QUEUE_H
-#define QUEUE_H
-
+#ifndef BSTREE_H
+#define BSTREE_H
+#define Nil NULL
 #include <iostream>
 using namespace std;
 
-const int MAX = 5;
-
 typedef int infotype;
+typedef struct Node *address;
 
-struct Queue {
-    infotype info[MAX];
-    int head;
-    int tail;
+struct Node
+{
+    infotype info;
+    address left, right;
 };
 
-void createQueue(Queue &Q);
-bool isEmptyQueue(Queue Q);
-bool isFullQueue(Queue Q);
-void enqueue(Queue &Q, infotype x);
-infotype dequeue(Queue &Q);
-void printInfo(Queue Q);
+address alokasi(infotype x);
+void insertNode(address &root, infotype x);
+address findNode(infotype x, address root);
+void printInorder(address root);
+void printPreorder(address root);
+void printPostorder(address root);
 
 #endif
+
 ```
 
-**`queue.cpp`**
+**`bstree.cpp`**
 
 ```cpp
-#include "queue.h"
+#include "bstree.h"
 
-void createQueue(Queue &Q) {
-    Q.head = -1;
-    Q.tail = -1;
+address alokasi(infotype x)
+{
+    address nodeBaru = new Node;
+    nodeBaru->info = x;
+    nodeBaru->left = Nil;
+    nodeBaru->right = Nil;
+    return nodeBaru;
 }
 
-bool isEmptyQueue(Queue Q) {
-    return Q.head == -1 && Q.tail == -1;
+void insertNode(address &root, infotype x)
+{
+    if (root == Nil)
+    {
+        root = alokasi(x);
+    }
+    else if (x < root->info)
+    {
+        insertNode(root->left, x);
+    }
+    else if (x > root->info)
+    {
+        insertNode(root->right, x);
+    }
 }
 
-bool isFullQueue(Queue Q) {
-    return Q.head == 0 && Q.tail == MAX - 1;
+address findNode(infotype x, address root)
+{
+    if (root == Nil || root->info == x)
+    {
+        return root;
+    }
+    if (x < root->info)
+    {
+        return findNode(x, root->left);
+    }
+    return findNode(x, root->right);
 }
 
-void enqueue(Queue &Q, infotype x) {
-    if (isFullQueue(Q)) {
-        cout << "Queue penuh" << endl;
+void printInorder(address root)
+{
+    if (root == Nil)
+    {
         return;
     }
-    if (isEmptyQueue(Q)) {
-        Q.head = 0;
-        Q.tail = 0;
-    } else {
-        if (Q.tail == MAX - 1) {
-            int n = Q.tail - Q.head + 1;
-            for (int i = 0; i < n; i++) {
-                Q.info[i] = Q.info[Q.head + i];
-            }
-            Q.head = 0;
-            Q.tail = n - 1;
-        }
-        Q.tail++;
-    }
-    Q.info[Q.tail] = x;
+    printInorder(root->left);
+    cout << root->info << " - ";
+    printInorder(root->right);
 }
 
-infotype dequeue(Queue &Q) {
-    if (isEmptyQueue(Q)) {
-        cout << "Queue kosong" << endl;
-        return -1;
-    }
-    infotype x = Q.info[Q.head];
-    if (Q.head == Q.tail) {
-        Q.head = -1;
-        Q.tail = -1;
-    } else {
-        Q.head++;
-    }
-    return x;
-}
-
-void printInfo(Queue Q) {
-    cout << Q.head << " - " << Q.tail << " \t | ";
-    if (isEmptyQueue(Q)) {
-        cout << "empty queue" << endl;
+void printPreorder(address root)
+{
+    if (root == Nil)
+    {
         return;
     }
-    for (int i = Q.head; i <= Q.tail; i++) {
-        cout << Q.info[i] << " ";
+    cout << root->info << " - ";
+    printPreorder(root->left);
+    printPreorder(root->right);
+}
+
+void printPostorder(address root)
+{
+    if (root == Nil)
+    {
+        return;
     }
-    cout << endl;
+    printPostorder(root->left);
+    printPostorder(root->right);
+    cout << root->info << " - ";
 }
 
 ```
@@ -548,163 +790,45 @@ void printInfo(Queue Q) {
 **`main.cpp`**
 
 ```cpp
-#include "queue.h"
-
-int main() {
-    cout << "Hello World" << endl;
-    Queue Q;
-    createQueue(Q);
-
-    cout << "----------------------" << endl;
-    cout << " H - T \t | Queue info" << endl;
-    cout << "----------------------" << endl;
-    printInfo(Q);
-    enqueue(Q, 5); printInfo(Q);
-    enqueue(Q, 2); printInfo(Q);
-    enqueue(Q, 7); printInfo(Q);
-    dequeue(Q); printInfo(Q);
-    enqueue(Q, 4); printInfo(Q);
-    dequeue(Q); printInfo(Q);
-    dequeue(Q); printInfo(Q);
-
-    return 0;
-}
-```
-
-### 3. Soal 3 - Alternatif 3: `Head` dan `Tail` Berputar
-
-**`queue.h`**
-
-```cpp
-#ifndef QUEUE_H
-#define QUEUE_H
-
 #include <iostream>
+#include "bstree.h"
+
 using namespace std;
 
-const int MAX = 5;
+int main()
+{
+    address root = Nil;
+    insertNode(root, 6);
+    insertNode(root, 4);
+    insertNode(root, 7);
+    insertNode(root, 2);
+    insertNode(root, 5);
+    insertNode(root, 1);
+    insertNode(root, 3);
 
-typedef int infotype;
-
-struct Queue {
-    infotype info[MAX];
-    int head;
-    int tail;
-};
-
-void createQueue(Queue &Q);
-bool isEmptyQueue(Queue Q);
-bool isFullQueue(Queue Q);
-void enqueue(Queue &Q, infotype x);
-infotype dequeue(Queue &Q);
-void printInfo(Queue Q);
-
-#endif
-
-```
-
-**`queue.cpp`**
-
-```cpp
-#include "queue.h"
-
-void createQueue(Queue &Q) {
-    Q.head = -1;
-    Q.tail = -1;
-}
-
-bool isEmptyQueue(Queue Q) {
-    return Q.head == -1 && Q.tail == -1;
-}
-
-bool isFullQueue(Queue Q) {
-    return !isEmptyQueue(Q) && (Q.tail + 1) % MAX == Q.head;
-}
-
-void enqueue(Queue &Q, infotype x) {
-    if (isFullQueue(Q)) {
-        cout << "Queue penuh" << endl;
-        return;
-    }
-    if (isEmptyQueue(Q)) {
-        Q.head = 0;
-        Q.tail = 0;
-    } else {
-        Q.tail = (Q.tail + 1) % MAX;
-    }
-    Q.info[Q.tail] = x;
-}
-
-infotype dequeue(Queue &Q) {
-    if (isEmptyQueue(Q)) {
-        cout << "Queue kosong" << endl;
-        return -1;
-    }
-    infotype x = Q.info[Q.head];
-    if (Q.head == Q.tail) {
-        Q.head = -1;
-        Q.tail = -1;
-    } else {
-        Q.head = (Q.head + 1) % MAX;
-    }
-    return x;
-}
-
-void printInfo(Queue Q) {
-    cout << Q.head << " - " << Q.tail << " \t | ";
-    if (isEmptyQueue(Q)) {
-        cout << "empty queue" << endl;
-        return;
-    }
-    int n = (Q.tail - Q.head + MAX) % MAX + 1;
-    int i = Q.head;
-    for (int k = 0; k < n; k++) {
-        cout << Q.info[i] << " ";
-        i = (i + 1) % MAX;
-    }
+    cout << "Pre-order  : ";
+    printPreorder(root);
     cout << endl;
-}
-
-```
-
-**`main.cpp`**
-
-```cpp
-#include "queue.h"
-
-int main() {
-    cout << "Hello World" << endl;
-    Queue Q;
-    createQueue(Q);
-
-    cout << "----------------------" << endl;
-    cout << " H - T \t | Queue info" << endl;
-    cout << "----------------------" << endl;
-    printInfo(Q);
-    enqueue(Q, 5); printInfo(Q);
-    enqueue(Q, 2); printInfo(Q);
-    enqueue(Q, 7); printInfo(Q);
-    dequeue(Q); printInfo(Q);
-    enqueue(Q, 4); printInfo(Q);
-    dequeue(Q); printInfo(Q);
-    dequeue(Q); printInfo(Q);
-
+    cout << "Post-order : ";
+    printPostorder(root);
+    cout << endl;
     return 0;
 }
+
 
 ```
 
 #### Output Unguided
 
-![Screenshot Output Unguided 1](Output/S1.png)
+![Screenshot Output Unguided 1](Output/SS1.png)
 
 Pake Alternatif 1 yaitu head diam di indeks 0 dan tail bergerak. Queue berupa array berukuran 5 dengan head dan tail bernilai -1 saat kosong. Enqueue memajukan tail lalu menyimpan data, sedangkan dequeue menggeser semua elemen maju satu langkah dan memundurkan tail. Queue penuh kalau tail sudah di indeks terakhir. Cara ini sederhana tapi kurang efisien karena ada pergeseran di setiap dequeue.
 
-![Screenshot Output Unguided 2](Output/S2.png)
+![Screenshot Output Unguided 2](Output/SS2.png)
 
 Pake Alternatif 2, yaitu head dan tail sama-sama bergerak. Dequeue cukup memajukan head tanpa menggeser elemen, jadi lebih efisien. Konsekuensinya bisa muncul penuh semu, yaitu tail sudah di indeks terakhir padahal bagian depan array kosong. Karena itu elemen baru digeser ke depan di enqueue, hanya kalau tail sudah mencapai indeks terakhir. Queue benar-benar penuh kalau head = 0 dan tail = MAX - 1.
 
-![Screenshot Output Unguided 3](Output/S3.png)
+![Screenshot Output Unguided 3](Output/SS3.png)
 
 Pake Alternatif 3, yaitu head dan tail berputar (circular buffer). Setelah indeks terakhir, keduanya kembali ke indeks 0 lewat operasi modulo (% MAX), jadi tidak perlu pergeseran dan tidak ada penuh semu. Queue penuh kalau (tail + 1) % MAX == head. Cara ini paling efisien dari ketiga alternatif.
 

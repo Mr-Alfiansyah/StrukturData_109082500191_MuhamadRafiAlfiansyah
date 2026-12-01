@@ -23,7 +23,7 @@ void insertNode(address &root, infotype x)
     {
         insertNode(root->right, x);
     }
-    // x sama dengan info node: data duplikat tidak dimasukkan
+    
 }
 
 address findNode(infotype x, address root)
