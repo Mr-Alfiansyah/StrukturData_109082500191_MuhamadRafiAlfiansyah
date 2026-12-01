@@ -834,7 +834,7 @@ Membuat BST dari data 6, 4, 7, 2, 5, 1, dan 3. Kemudian menambahkan fungsi print
 
 ## Kesimpulan
 
-Dari praktikum ini saya jadi lebih paham cara kerja Queue dan prinsip FIFO, yaitu data yang pertama masuk akan keluar lebih dulu. Saya belajar membuat Queue dengan representasi linked list dan array, mulai dari createQueue, enqueue, dequeue, sampai menampilkan isinya dengan viewQueue atau printInfo. Saya juga memahami peran head dan tail sebagai penanda ujung depan dan belakang antrean, serta bagaimana keduanya harus dijaga tetap benar, termasuk saat queue kosong. Pada representasi array, saya membandingkan tiga alternatif: Alternatif 1 sederhana tapi kurang efisien karena ada pergeseran di setiap dequeue, Alternatif 2 lebih efisien tapi bisa mengalami penuh semu, dan Alternatif 3 dengan circular buffer paling efisien karena tidak butuh pergeseran. Sementara itu, linked list tidak punya batas jumlah elemen tapi memori harus dikelola sendiri. Melalui praktikum ini, saya dapat lebih memahami penerapan Queue dalam program C++.
+Dari praktikum ini saya memahami cara kerja Queue dengan prinsip FIFO serta penerapannya menggunakan linked list dan array. Saya juga mempelajari fungsi enqueue dan dequeue, serta perbedaan tiga alternatif Queue array. Alternatif circular buffer paling efisien karena tidak memerlukan pergeseran elemen dan dapat menggunakan kembali ruang kosong.
 
 ## Referensi
 
