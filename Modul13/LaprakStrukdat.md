@@ -1,4 +1,2 @@
-# <h1 align="center">Laporan Praktikum Modul 13 </h1>
-
-<p align="center">Muhamad Rafi Alfiansyah - 109082500191</p>
+# <h1 align="center"> LAPORAN JOMOTIKUM MODUL 48 </h1>
 
