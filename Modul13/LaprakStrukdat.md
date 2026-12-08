@@ -1611,12 +1611,13 @@ int main()
 
 ```
 
-#### Output Unguided
+#### Output Unguided 1
 
 ![Screenshot Output Unguided 1](Output/ml.png)
 
 Multi Linked List menghubungkan list induk dengan list anak, di mana setiap induk dapat memiliki beberapa anak. Setiap elemen dihubungkan menggunakan pointer next dan prev. Operasinya meliputi penambahan, pencarian, penghapusan, penghitungan jumlah data, dan menampilkan isi list. Jika induk dihapus, seluruh anak yang terhubung dengannya juga ikut dihapus.
 
+#### Output Unguided 2
 ![Screenshot Output Unguided 2](Output/cl.png)
 
 Circular Linked List menyimpan data mahasiswa dalam bentuk list melingkar, sehingga node terakhir selalu terhubung kembali ke node pertama. Setiap node menyimpan nama, NIM, jenis kelamin, dan IPK. Operasinya meliputi penambahan, penghapusan, pencarian berdasarkan NIM, serta menampilkan seluruh data mahasiswa. Pada main, beberapa data mahasiswa dimasukkan menggunakan fungsi insertFirst, insertLast, dan insertAfter.
